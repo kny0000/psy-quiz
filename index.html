@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>사회심리학 기말고사 퀴즈게임</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,0.15);
+      --wrong: #ef4444;
+      --right: #22c55e;
+      --text-main: #e5e7eb;
+      --text-sub: #9ca3af;
+      --border-soft: #1f2937;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      background: linear-gradient(145deg, #020617, #020617, #020617);
+      border-radius: 28px;
+      padding: 24px 26px 26px;
+      box-shadow:
+        0 20px 45px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(148,163,184,0.05);
+      border: 1px solid rgba(148,163,184,0.08);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59,130,246,0.12);
+      color: #bfdbfe;
+      border: 1px solid rgba(59,130,246,0.35);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 8px;
+      background: rgba(15,23,42,0.9);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.8);
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--text-sub);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn span.emoji {
+      font-size: 14px;
+    }
+
+    .mode-btn.active {
+      background: radial-gradient(circle at top left, #3b82f6, #1e40af);
+      color: #e5f0ff;
+      box-shadow:
+        0 0 0 1px rgba(191,219,254,0.3),
+        0 10px 25px rgba(37,99,235,0.5);
+    }
+
+    .mode-btn:not(.active):hover {
+      background: rgba(31,41,55,0.9);
+      color: #e5e7eb;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 2.1fr 1.1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+      .app {
+        padding: 18px 16px 20px;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 14px 40px rgba(15,23,42,0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      opacity: 0.06;
+      background:
+        radial-gradient(circle at 0 -10%, rgba(56,189,248,0.9), transparent 55%),
+        radial-gradient(circle at 110% 110%, rgba(129,140,248,0.75), transparent 50%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .question-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--text-sub);
+    }
+
+    .question-index {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .question-text {
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.35);
+      color: #9ca3af;
+      background: rgba(15,23,42,0.8);
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow:
+        0 0 0 1px rgba(191,219,254,0.3),
+        0 12px 25px rgba(37,99,235,0.8);
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(75,85,99,0.9);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31,41,55,0.9);
+    }
+
+    .btn-ox {
+      flex: 1 1 80px;
+      justify-content: center;
+      font-size: 16px;
+      padding: 10px 0;
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(75,85,99,0.9);
+    }
+
+    .btn-ox.o {
+      border-color: rgba(34,197,94,0.7);
+    }
+
+    .btn-ox.x {
+      border-color: rgba(248,113,113,0.7);
+    }
+
+    .btn-ox:hover {
+      background: rgba(31,41,55,0.9);
+    }
+
+    .btn-ox.correct {
+      background: rgba(34,197,94,0.18);
+      border-color: var(--right);
+      color: #bbf7d0;
+    }
+
+    .btn-ox.wrong {
+      background: rgba(248,113,113,0.16);
+      border-color: var(--wrong);
+      color: #fecaca;
+    }
+
+    input[type="text"] {
+      flex: 1 1 200px;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(75,85,99,0.9);
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    input[type="text"]::placeholder {
+      color: rgba(148,163,184,0.7);
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(59,130,246,0.9);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.8);
+      background: #020617;
+    }
+
+    .feedback {
+      font-size: 13px;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+
+    .feedback.correct {
+      color: #bbf7d0;
+    }
+
+    .feedback.wrong {
+      color: #fecaca;
+    }
+
+    .explanation {
+      font-size: 13px;
+      margin-top: 4px;
+      color: var(--text-sub);
+    }
+
+    .chip-ex {
+      display: inline-block;
+      margin-bottom: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .stat-label {
+      color: var(--text-sub);
+    }
+
+    .stat-value {
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      overflow: hidden;
+      border: 1px solid rgba(31,41,55,0.9);
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+      transition: width 0.2s ease;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(75,85,99,0.9);
+      color: var(--text-sub);
+      margin-right: 4px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .result-msg {
+      font-size: 13px;
+      margin-top: 8px;
+      color: var(--text-sub);
+    }
+
+    .emph {
+      color: #bfdbfe;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div class="title-wrap">
+        <div class="title">
+          사회심리학 기말 퀴즈게임
+          <span class="title-badge">2·4·5·6장 범위 연습용</span>
+        </div>
+        <div class="subtitle">
+          강의에서 다룬 개념들만으로 구성된 OX / 단답형 / 영어 단어 연습 사이트입니다.
+        </div>
+      </div>
+      <div class="mode-buttons">
+        <button class="mode-btn active" data-mode="ox">
+          <span class="emoji">⭕️❌</span>
+          <span>OX 퀴즈</span>
+        </button>
+        <button class="mode-btn" data-mode="short">
+          <span class="emoji">✏️</span>
+          <span>단답형 (한글)</span>
+        </button>
+        <button class="mode-btn" data-mode="eng">
+          <span class="emoji">🔤</span>
+          <span>영어 단답형</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- 메인 문제 카드 -->
+      <div class="card">
+        <div class="card-inner">
+          <div class="question-header">
+            <div class="question-label" id="modeLabel">OX · 개념 이해 확인</div>
+            <div class="question-index" id="questionIndex"></div>
+          </div>
+          <div class="question-text" id="questionText">
+            문제를 불러오는 중입니다…
+          </div>
+
+          <div class="chip-row" id="chipRow">
+            <!-- 동적으로 채움 -->
+          </div>
+
+          <!-- OX 버튼 / 입력창 영역 -->
+          <div id="answerArea">
+            <!-- JS에서 채움 -->
+          </div>
+
+          <div class="feedback" id="feedback"></div>
+          <div class="explanation" id="explanation"></div>
+        </div>
+      </div>
+
+      <!-- 사이드바: 진행 상황 / 점수 -->
+      <div class="card">
+        <div class="card-inner">
+          <div class="sidebar-title">진행 상황</div>
+
+          <div class="stat-row">
+            <div class="stat-label">현재 모드</div>
+            <div class="stat-value" id="sidebarMode">OX 퀴즈</div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-label">맞힌 개수</div>
+            <div class="stat-value" id="correctCount">0</div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-label">푼 문제</div>
+            <div class="stat-value" id="solvedCount">0</div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-label">정답률</div>
+            <div class="stat-value" id="accuracy">0%</div>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <span class="pill">
+              <span class="pill-dot"></span>
+              <span id="progressLabel">OX 퀴즈 1번부터 시작!</span>
+            </span>
+          </div>
+
+          <button class="btn btn-primary" id="nextBtn">
+            다음 문제
+          </button>
+          <button class="btn btn-ghost" id="restartBtn" style="margin-top:8px;">
+            모드 처음부터 다시
+          </button>
+          <button class="btn btn-ghost" id="wrongRetryBtn" style="margin-top:8px; display:none;">
+            틀린 문제만 다시 풀기
+          </button>
+
+          <div class="result-msg" id="resultMsg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 퀴즈 데이터 ======
+
+    const quizData = {
+      ox: [
+        {
+          question:
+            "기본 귀인 오류란 타인의 행동을 설명할 때 상황 요인의 영향은 과소평가하고, 행위자의 내적 특성은 과대평가하는 경향을 말한다.",
+          answer: "O",
+          explanation:
+            "기본 귀인 오류는 타인의 행동을 볼 때 상황보다 성격, 태도 같은 내적 요인에 원인을 더 두는 경향입니다."
+        },
+        {
+          question:
+            "정교화 가능성 모형에서 중심 경로를 통해 형성된 태도는 주변 경로를 통해 형성된 태도보다 반대 주장에 더 약하게 영향을 받는다.",
+          answer: "O",
+          explanation:
+            "중심 경로는 내용을 깊이 처리해서 생긴 태도라서, 나중에 반대 설득 메시지가 와도 더 잘 버티고 행동도 더 잘 예측합니다."
+        },
+        {
+          question:
+            "사회적 배척(사회적 배제)은 소셜 익스크루전이나 소셜 오스트라시즘이라고도 불리며, 왕따·집단 따돌림과 유사한 현상을 연구할 때 사용되는 개념이다.",
+          answer: "O",
+          explanation:
+            "사회적 배척/배제는 다른 사람이나 집단으로부터 제외·무시·따돌림을 당하는 상황을 말합니다."
+        },
+        {
+          question:
+            "인지적 구두쇠는 정보를 처리할 때 인지 자원을 아끼지 않고 최대한 많이 사용하려는 사람을 가리킨다.",
+          answer: "X",
+          explanation:
+            "인지적 구두쇠는 '수전노'처럼 인지 자원을 아끼려 해서, 가능한 한 덜 생각하고 쉬운 휴리스틱에 기대는 경향을 말합니다."
+        },
+        {
+          question:
+            "비현실적 낙관주의는 충분한 근거에 기반해 미래를 현실적으로 예측하는 태도를 말한다.",
+          answer: "X",
+          explanation:
+            "비현실적 낙관주의는 근거가 약한데도 '나는 잘 될 거야'라고 과도하게 낙관적으로 보는 경향입니다."
+        }
+      ],
+      short: [
+        {
+          question:
+            "타인의 행동을 설명할 때, 상황 요인은 과소평가하고 개인 특성은 과대평가하는 귀인 편향을 무엇이라고 부르는가?",
+          answers: ["기본 귀인 오류", "기본귀인오류"],
+          type: "kor",
+          explanation:
+            "타인의 행동을 볼 때, 상황보다 성격·태도 같은 내적 요인에 더 큰 비중을 두는 경향입니다."
+        },
+        {
+          question:
+            "행위자는 자신의 행동을 상황 요인으로 돌리고, 관찰자는 행위자의 내적 특성으로 돌리는 경향을 무엇이라고 부르는가?",
+          answers: ["행위자 관찰자 편향", "행위자-관찰자 편향"],
+          type: "kor",
+          explanation:
+            "같은 행동이라도 내가 할 때와 남이 할 때 귀인 방식이 달라지는 편향입니다."
+        },
+        {
+          question:
+            "내가 통제할 수 없는 사건의 결과도 마치 내 행동으로 조절할 수 있다고 믿는 경향을 무엇이라고 하는가?",
+          answers: ["통제력의 착각", "통제력 착각"],
+          type: "kor",
+          explanation:
+            "순전히 운에 좌우되는 일도 내가 조절할 수 있다고 느끼는 경향입니다."
+        },
+        {
+          question:
+            "성공은 내부 요인으로, 실패는 외부 요인으로 설명하려는 경향을 무엇이라고 하는가?",
+          answers: ["자기기여편향"],
+          type: "kor",
+          explanation:
+            "자긍심을 지키기 위해 좋은 결과는 '내 덕', 나쁜 결과는 '환경 탓'으로 돌리는 경향입니다."
+        },
+        {
+          question:
+            "비현실적이지만 미래를 과도하게 긍정적으로 보는 경향을 무엇이라고 하는가?",
+          answers: ["비현실적 낙관주의", "비현실적낙관주의"],
+          type: "kor",
+          explanation:
+            "근거 없이 '나는 잘 될 것'이라고 과도하게 낙관적으로 보는 경향입니다."
+        },
+        {
+          question:
+            "자기에 대한 가치감을 극도로 높게 가지고, 남보다 우월하다고 느끼며 이기적으로 행동하는 성격 특성을 무엇이라고 하는가? (한글로 쓰시오)",
+          answers: ["자기애", "나르시시즘"],
+          type: "kor",
+          explanation:
+            "자기애가 높은 사람들은 자기중심적이고 타인에 대한 공감이 부족한 경향을 가집니다."
+        },
+        {
+          question:
+            "다른 사람이나 집단으로부터 제외·무시·따돌림을 당하는 현상을 가리키며, 소셜 익스크루전·오스트라시즘이라고도 불리는 개념을 우리말로 쓰시오.",
+          answers: ["사회적 배척", "사회적 배제"],
+          type: "kor",
+          explanation:
+            "학교 왕따, 직장 내 따돌림 등과 연결되어 사회심리학에서 많이 다루는 주제입니다."
+        },
+        {
+          question:
+            "여러 특성 정보들을 평균 내어 한 사람에 대한 최종 인상을 형성한다고 보는 앤더슨의 모형을 무엇이라고 하는가?",
+          answers: ["평균 모형", "평균모형"],
+          type: "kor",
+          explanation:
+            "각 특성에 점수를 매겨 평균을 내는 방식으로 인상을 통합한다고 본 모형입니다."
+        },
+        {
+          question:
+            "설득 메시지를 깊이 있게, 논리·근거를 중심으로 처리할 때 사용하는 정보 처리 경로를 무엇이라고 하는가? (정교화 가능성 모형 용어)",
+          answers: ["중심 경로", "중심경로"],
+          type: "kor",
+          explanation:
+            "중심 경로는 메시지의 내용 자체를 면밀하게 따져보는 방식입니다."
+        },
+        {
+          question:
+            "광고 모델의 매력, 말투, 배경 음악 등 피상적인 단서에 의존해 설득 메시지를 처리하는 경로를 무엇이라고 하는가?",
+          answers: ["주변 경로", "주변경로", "지엽경로", "지엽 경로"],
+          type: "kor",
+          explanation:
+            "지엽경로(peripheral route)는 메시지 내용보다 주변 단서에 의해 태도가 바꾸는 경우입니다."
+        },
+        {
+          question:
+            "극단값의 영향을 덜 받으며, 자료를 크기 순으로 나열했을 때 한 가운데에 위치하는 대표값을 무엇이라고 하는가? (두 글자 또는 세 글자)",
+          answers: ["중앙값", "중앙치"],
+          type: "kor",
+          explanation:
+            "자료의 가운데에 위치한 값을 말하며, 수업에서 median이라는 영어 용어와 함께 제시되었습니다."
+        },
+        {
+          question:
+            "자신이 능력, 성격, 도덕성 등에서 보통 사람보다 더 낫다고 지각하는 경향을 무엇이라고 하는가?",
+          answers: ["평균이상효과", "평균 이상 효과"],
+          type: "kor",
+          explanation:
+            "대부분의 사람이 '나는 평균보다는 낫다'라고 생각하는 경향으로, more(better) than average effect라고 언급했습니다."
+        },
+        {
+          question:
+            "먼저 제시된 정보가 나중에 제시된 정보보다 사람에 대한 전체 인상에 더 큰 영향을 미치는 현상을 무엇이라고 하는가?",
+          answers: ["최초정보효과", "최초 정보 효과"],
+          type: "kor",
+          explanation:
+            "처음에 받은 정보가 인상 형성에 큰 영향을 미치는 효과로, primacy effect라고 합니다."
+        },
+        {
+          question:
+            "마지막에 제시된 정보가 그 사람에 대한 판단이나 기억에 더 큰 영향을 미치는 현상을 무엇이라고 하는가?",
+          answers: ["최종정보효과", "최신정보효과", "최종 정보 효과"],
+          type: "kor",
+          explanation:
+            "나중에 제시된 정보가 더 잘 기억나는 효과로, recency effect라고도 부릅니다."
+        },
+        {
+          question:
+            "특정 사람, 집단, 조직, 브랜드 등에 대해 강한 애정과 헌신을 가지고 오래 지지하려는 태도를 무엇이라고 하는가?",
+          answers: ["충성도"],
+          type: "kor",
+          explanation:
+            "특정 대상에 대한 지속적인 애정과 헌신을 의미하며, 영어로 loyalty라고 합니다."
+        },
+        {
+          question:
+            "다수의 의견이나 집단 규범에 맞추어 자신의 판단이나 행동을 바꾸는 현상을 무엇이라고 하는가?",
+          answers: ["동조"],
+          type: "kor",
+          explanation:
+            "집단의 압력 때문에 다른 사람들처럼 행동하게 되는 현상으로, conformity라는 영어 용어와 함께 다뤄졌습니다."
+        },
+        {
+          question:
+            "다른 사람의 직접적인 '요청'에 응해서 겉으로 보이는 행동을 바꾸는 것을 무엇이라고 하는가? (권위보다는 요청에 초점)",
+          answers: ["순종"],
+          type: "kor",
+          explanation:
+            "타인의 부탁·설득에 의해 행동을 바꾸는 것으로, compliance라는 영어 용어와 함께 제시되었습니다."
+        },
+        {
+          question:
+            "권위를 가진 사람의 명령이나 지시에 따라 행동을 바꾸는 것을 무엇이라고 하는가?",
+          answers: ["복종"],
+          type: "kor",
+          explanation:
+            "권위자의 명령에 의해 행동이 변화하는 것으로, 영어로 obedience라고 합니다."
+        },
+        {
+          question:
+            "자신의 태도와 행동이 앞뒤가 맞도록 유지하려는 경향, 즉 '말과 행동이 서로 맞아야 한다'고 느끼는 경향을 무엇이라고 하는가?",
+          answers: ["일관성"],
+          type: "kor",
+          explanation:
+            "사람들은 스스로를 일관된 존재로 보고 싶어 하기 때문에 consistency를 유지하려는 경향을 보입니다."
+        },
+        {
+          question:
+            "자기애, 싸이코패시, 마키아벨리즘 세 가지 성격 특성을 묶어서 부르는 표현을 무엇이라고 하는가? ",
+          answers: ["악의3종세트", "악의 3종세트"],
+          type: "kor",
+          explanation:
+            "자기애, 싸이코패시, 마키아벨리즘 세 특성을 묶어 부르는 표현입니다."
+        },
+        {
+          question:
+            "악의 3종세트에 속하는 성격 특성 중, 자신의 중요성과 우월성을 과대평가하고 자기중심적으로 행동하는 특성을 무엇이라고 하는가? ",
+          answers: ["자기애", "나르시시즘"],
+          type: "kor",
+          explanation:
+            "극도로 높은 자긍심, '내가 이 세상에서 제일 중요하다'는 식의 태도를 보이는 성격 특성을 자기애(나르시시즘)라고 합니다."
+        },
+        {
+          question:
+            "악의 3종세트에 속하는 성격 특성 중, 타인에 대한 공감이 낮고 죄책감 없이 공격적·반사회적 행동을 보이는 특성을 무엇이라고 하는가?",
+          answers: ["사이코패시"],
+          type: "kor",
+          explanation:
+            "사이코패스라는 사람의 상태를 가리켜 사이코패시라고 부르며, 타인에 대한 공감 결여와 냉혹한 반사회적 행동이 특징입니다."
+        },
+        {
+          question:
+            "악의 3종세트에 속하는 성격 특성 중, 목적을 위해 타인을 조종하고 이용하며 권모술수를 쓰는 경향을 무엇이라고 하는가?",
+          answers: ["마키아벨리즘"],
+          type: "kor",
+          explanation:
+            "목적을 위해 수단과 방법을 가리지 않고 타인을 조종·이용하려는 성향을 마키아벨리즘이라고 부릅니다."
+        }
+      ],
+      eng: [
+        {
+          question: "“기본 귀인 오류”를 영어로 쓰시오.",
+          answers: ["fundamental attribution error"],
+          type: "eng",
+          explanation:
+            "타인의 행동을 설명할 때 상황보다는 성격 등 내적 요인을 과대평가하는 경향입니다."
+        },
+        {
+          question: "“행위자-관찰자 편향”을 영어로 쓰시오.",
+          answers: ["actor-observer bias", "actor observer bias"],
+          type: "eng",
+          explanation:
+            "행위자와 관찰자의 귀인 방식이 다른 편향을 actor–observer bias라고 부릅니다."
+        },
+        {
+          question: "“통제력의 착각”을 영어로 쓰시오.",
+          answers: ["illusion of control"],
+          type: "eng",
+          explanation:
+            "내가 통제할 수 없는 사건도 조절할 수 있다고 믿는 경향입니다."
+        },
+        {
+          question: "“통제 소재(내적/외적 통제 소재)”를 영어로 쓰시오.",
+          answers: ["locus of control"],
+          type: "eng",
+          explanation:
+            "결과의 원인이 나에게 있는지(내적) 환경에 있는지(외적)를 보는 관점을 말합니다."
+        },
+        {
+          question: "“정교화 가능성 모형”을 영어로 쓰시오.",
+          answers: ["elaboration likelihood model"],
+          type: "eng",
+          explanation:
+            "중심 경로와 지엽 경로라는 두 가지 설득 경로를 제시한 모형입니다."
+        },
+        {
+          question: "정교화 가능성 모형에서 “중심 경로”를 영어로 쓰시오.",
+          answers: ["central route"],
+          type: "eng",
+          explanation:
+            "메시지의 논리·근거를 깊이 있게 처리하는 설득 경로입니다."
+        },
+        {
+          question: "정교화 가능성 모형에서 “지엽 경로”를 영어로 쓰시오.",
+          answers: ["peripheral route"],
+          type: "eng",
+          explanation:
+            "모델의 매력, 분위기 같은 주변 단서에 의존하는 설득 경로입니다."
+        },
+        {
+          question: "“인지적 구두쇠”를 영어로 쓰시오.",
+          answers: ["cognitive miser"],
+          type: "eng",
+          explanation:
+            "인지 자원을 아끼려고 하고, 가능한 한 덜 생각하려는 경향을 표현한 용어입니다."
+        },
+        {
+          question: "“동기 책략가”를 영어로 쓰시오.",
+          answers: ["motivated tactician"],
+          type: "eng",
+          explanation:
+            "상황에 따라 전략적으로 정보처리 방식을 바꾸는 사람을 가리키는 개념입니다."
+        },
+        {
+          question:
+            "사회적 배척 / 사회적 배제를 영어로 쓰시오.",
+          answers: ["social exclusion", "social ostracism"],
+          type: "eng",
+          explanation:
+            "다른 사람들로부터 집단에서 배제되고 무시되는 현상을 말합니다."
+        },
+        {
+          question: "“중앙값(중앙치)”를 영어로 쓰시오.",
+          answers: ["median"],
+          type: "eng",
+          explanation:
+            "자료를 크기 순서대로 나열했을 때 가운데에 위치한 값을 median이라고 합니다."
+        },
+        {
+          question:
+            "연속적인 점수를 중앙값을 기준으로 둘로 나누어 집단을 구분하는 절차를 영어로 쓰시오.",
+          answers: ["median split"],
+          type: "eng",
+          explanation:
+            "중앙값을 기준으로 고집단/저집단으로 나누는 방법으로, median split이라고 불렀습니다."
+        },
+        {
+          question:
+            "“평균이상효과(나는 평균보다 낫다고 보는 경향)”를 영어로 쓰시오. (칠판에 적어 주신 표현 기준)",
+          answers: ["more than average effect", "better than average effect"],
+          type: "eng",
+          explanation:
+            "자신을 평균 사람보다 더 낫다고 보는 경향을 more/better than average effect라고 표현했습니다."
+        },
+        {
+          question: "“최초정보효과”를 영어로 쓰시오.",
+          answers: ["primacy effect"],
+          type: "eng",
+          explanation:
+            "먼저 제시된 정보가 인상 형성에 더 큰 영향을 미치는 효과입니다."
+        },
+        {
+          question:
+            "수업에서 '최종정보효과'라고 부른, 나중에 제시된 정보가 더 큰 영향을 미치는 효과를 영어로 쓰시오.",
+          answers: ["recency effect"],
+          type: "eng",
+          explanation:
+            "마지막에 제시된 정보가 더 잘 기억나는 효과를 recency effect라고 합니다."
+        },
+        {
+          question: "“충성도”를 영어로 쓰시오.",
+          answers: ["loyalty"],
+          type: "eng",
+          explanation:
+            "특정 대상에 대한 강한 애정과 헌신을 loyalty라고 표현했습니다."
+        },
+        {
+          question: "“동조”를 영어로 쓰시오.",
+          answers: ["conformity"],
+          type: "eng",
+          explanation:
+            "집단의 규범에 맞추어 자신의 판단이나 행동을 바꾸는 것을 conformity라고 합니다."
+        },
+        {
+          question: "“순종(요청에 따르는 것)”을 영어로 쓰시오.",
+          answers: ["compliance"],
+          type: "eng",
+          explanation:
+            "타인의 직접적인 요청에 응하는 것을 compliance라고 불렀습니다."
+        },
+        {
+          question: "“복종(권위자의 명령에 따르는 것)”을 영어로 쓰시오.",
+          answers: ["obedience"],
+          type: "eng",
+          explanation:
+            "권위자의 명령에 따라 행동을 바꾸는 것을 obedience라고 합니다."
+        },
+        {
+          question:
+            "“일관성(태도와 행동이 앞뒤가 맞도록 유지하려는 경향)”을 영어로 쓰시오.",
+          answers: ["consistency"],
+          type: "eng",
+          explanation:
+            "사람들이 자신의 말과 행동을 서로 일치시키려는 경향을 consistency라고 표현했습니다."
+        }
+      ]
+    };
+
+    // 모드별 틀린 문제 저장용
+    const wrongPools = {
+      ox: [],
+      short: [],
+      eng: []
+    };
+
+    // ====== 상태 관리 ======
+    let currentMode = "ox"; // 'ox' | 'short' | 'eng'
+    let currentIndex = 0;
+    let solved = 0;
+    let correct = 0;
+    let hasAnswered = false;
+    let isReviewOnly = false; // true면 '틀린 문제만 다시 풀기' 모드
+
+    const modeMeta = {
+      ox: {
+        label: "OX · 개념 이해 확인",
+        sidebar: "OX 퀴즈",
+        helper: ["O/X로 개념의 옳고 그름을 판단해 보세요."]
+      },
+      short: {
+        label: "단답형 · 한글 개념",
+        sidebar: "단답형 (한글)",
+        helper: [
+          "강의에서 사용한 용어를 그대로 쓰는 연습을 해 보세요.",
+          "띄어쓰기는 어느 정도 유연하게 처리합니다."
+        ]
+      },
+      eng: {
+        label: "영어 단답형 · 용어 쓰기",
+        sidebar: "영어 단답형",
+        helper: [
+          "교수님이 강조한 영어 용어 철자를 직접 써 보는 연습입니다.",
+          "대소문자는 구분하지 않습니다."
+        ]
+      }
+    };
+
+    // ====== DOM 요소 ======
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const modeLabel = document.getElementById("modeLabel");
+    const sidebarMode = document.getElementById("sidebarMode");
+    const questionIndexEl = document.getElementById("questionIndex");
+    const questionTextEl = document.getElementById("questionText");
+    const chipRow = document.getElementById("chipRow");
+    const answerArea = document.getElementById("answerArea");
+    const feedbackEl = document.getElementById("feedback");
+    const explanationEl = document.getElementById("explanation");
+    const correctCountEl = document.getElementById("correctCount");
+    const solvedCountEl = document.getElementById("solvedCount");
+    const accuracyEl = document.getElementById("accuracy");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const wrongRetryBtn = document.getElementById("wrongRetryBtn");
+    const resultMsg = document.getElementById("resultMsg");
+
+    // ====== 유틸 함수 ======
+    function normalizeKor(str) {
+      return str.replace(/\s+/g, "").trim();
+    }
+
+    function normalizeEng(str) {
+      return str.replace(/\s+/g, "").trim().toLowerCase();
+    }
+
+    // Fisher–Yates 셔플
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getCurrentPool() {
+      if (isReviewOnly) {
+        const pool = wrongPools[currentMode];
+        if (pool && pool.length > 0) {
+          return pool;
+        }
+      }
+      return quizData[currentMode];
+    }
+
+    function updateStats() {
+      correctCountEl.textContent = correct;
+      solvedCountEl.textContent = solved;
+
+      const total = getCurrentPool().length;
+      const acc = solved === 0 ? 0 : Math.round((correct / solved) * 100);
+      accuracyEl.textContent = acc + "%";
+
+      const progress = ((currentIndex + 1) / total) * 100;
+      progressFill.style.width = progress + "%";
+
+      progressLabel.textContent =
+        `${modeMeta[currentMode].sidebar} ${currentIndex + 1}번 문제`;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      // 모드 바꿀 때마다 해당 모드 문제 순서 섞기
+      quizData[mode] = shuffleArray(quizData[mode]);
+
+      currentIndex = 0;
+      solved = 0;
+      correct = 0;
+      hasAnswered = false;
+      isReviewOnly = false;
+      feedbackEl.textContent = "";
+      explanationEl.textContent = "";
+      resultMsg.textContent = "";
+      wrongRetryBtn.style.display = "none";
+
+      modeButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      modeLabel.textContent = modeMeta[mode].label;
+      sidebarMode.textContent = modeMeta[mode].sidebar;
+
+      renderQuestion();
+      updateStats();
+    }
+
+    function renderChips() {
+      chipRow.innerHTML = "";
+      const meta = modeMeta[currentMode];
+      if (!meta.helper) return;
+      meta.helper.forEach((txt) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = txt;
+        chipRow.appendChild(chip);
+      });
+    }
+
+    function renderQuestion() {
+      const data = getCurrentPool();
+      const q = data[currentIndex];
+
+      questionIndexEl.textContent =
+        `${currentIndex + 1} / ${data.length}문제`;
+
+      questionTextEl.textContent = q.question;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      explanationEl.textContent = "";
+      hasAnswered = false;
+
+      renderChips();
+
+      // 답안 영역 렌더링
+      answerArea.innerHTML = "";
+
+      if (currentMode === "ox") {
+        const row = document.createElement("div");
+        row.className = "answer-row";
+
+        const btnO = document.createElement("button");
+        btnO.className = "btn btn-ox o";
+        btnO.textContent = "O";
+        btnO.addEventListener("click", () => checkOX("O", btnO, btnX));
+
+        const btnX = document.createElement("button");
+        btnX.className = "btn btn-ox x";
+        btnX.textContent = "X";
+        btnX.addEventListener("click", () => checkOX("X", btnX, btnO));
+
+        row.appendChild(btnO);
+        row.appendChild(btnX);
+        answerArea.appendChild(row);
+      } else {
+        const row = document.createElement("div");
+        row.className = "answer-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "answerInput";
+
+        let placeholder = "정답을 입력하세요";
+        if (currentMode === "short") {
+          placeholder = "정답(한글 개념)을 입력하세요";
+        } else if (currentMode === "eng") {
+          placeholder = "정답(영어 용어)을 입력하세요";
+        }
+        input.placeholder = placeholder;
+
+        const btn = document.createElement("button");
+        btn.className = "btn btn-primary";
+        btn.textContent = "정답 확인";
+
+        btn.addEventListener("click", () => {
+          checkTextAnswer(input.value);
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            checkTextAnswer(input.value);
+          }
+        });
+
+        row.appendChild(input);
+        row.appendChild(btn);
+        answerArea.appendChild(row);
+
+        input.focus();
+      }
+
+      updateStats();
+    }
+
+    function checkOX(choice, clickedBtn, otherBtn) {
+      if (hasAnswered) return;
+      hasAnswered = true;
+      const data = getCurrentPool();
+      const q = data[currentIndex];
+
+      let isCorrect = (choice === q.answer);
+
+      solved++;
+      if (isCorrect) {
+        correct++;
+        feedbackEl.textContent = "정답입니다! 🎉";
+        feedbackEl.className = "feedback correct";
+        clickedBtn.classList.add("correct");
+      } else {
+        feedbackEl.textContent = `오답입니다. 정답은 "${q.answer}" 입니다.`;
+        feedbackEl.className = "feedback wrong";
+        clickedBtn.classList.add("wrong");
+        if (!isReviewOnly) {
+          wrongPools[currentMode].push(q);
+        }
+      }
+
+      explanationEl.innerHTML =
+        `<span class="chip-ex">해설</span> ${q.explanation}`;
+      updateStats();
+      checkIfEnd();
+    }
+
+    function checkTextAnswer(value) {
+      if (hasAnswered) return;
+
+      const raw = value || "";
+      const data = getCurrentPool();
+      const q = data[currentIndex];
+
+      let isCorrect = false;
+
+      const qType = q.type || (currentMode === "short" ? "kor" : "eng");
+
+      if (qType === "kor") {
+        const user = normalizeKor(raw);
+        for (const ans of q.answers) {
+          if (normalizeKor(ans) === user && user.length > 0) {
+            isCorrect = true;
+            break;
+          }
+        }
+      } else {
+        const user = normalizeEng(raw);
+        for (const ans of q.answers) {
+          if (normalizeEng(ans) === user && user.length > 0) {
+            isCorrect = true;
+            break;
+          }
+        }
+      }
+
+      solved++;
+      hasAnswered = true;
+
+      if (isCorrect) {
+        correct++;
+        feedbackEl.textContent = "정답입니다! 👍";
+        feedbackEl.className = "feedback correct";
+      } else {
+        const correctList =
+          qType === "kor"
+            ? q.answers.join(" / ")
+            : q.answers[0];
+        feedbackEl.textContent = `오답입니다. 정답 예: ${correctList}`;
+        feedbackEl.className = "feedback wrong";
+        if (!isReviewOnly) {
+          wrongPools[currentMode].push(q);
+        }
+      }
+
+      explanationEl.innerHTML =
+        `<span class="chip-ex">해설</span> ${q.explanation}`;
+
+      const input = document.getElementById("answerInput");
+      if (input) {
+        input.value = "";
+        input.blur();
+      }
+
+      updateStats();
+      checkIfEnd();
+    }
+
+    function checkIfEnd() {
+      const total = getCurrentPool().length;
+      if (currentIndex === total - 1) {
+        const acc = solved === 0 ? 0 : Math.round((correct / solved) * 100);
+        let msg = "";
+        if (acc >= 90) {
+          msg = "거의 교수님급입니다. 기말 A+ 각입니다 🔥";
+        } else if (acc >= 75) {
+          msg = "좋은 편이에요! 헷갈린 개념만 다시 보면 충분히 A 가능합니다.";
+        } else {
+          msg = "조금 더 연습해 봅시다. 틀린 문제 위주로 개념을 다시 정리해 보세요.";
+        }
+
+        if (!isReviewOnly) {
+          const wrongCount = total - correct;
+          if (wrongCount > 0) {
+            msg += ` (틀린 문제 ${wrongCount}개만 다시 풀 수 있어요.)`;
+            wrongRetryBtn.style.display = "inline-flex";
+          } else {
+            wrongRetryBtn.style.display = "none";
+          }
+        } else {
+          // 틀린 문제만 다시 풀기 모드가 끝난 경우
+          wrongRetryBtn.style.display = "none";
+        }
+
+        resultMsg.textContent = msg;
+      } else {
+        resultMsg.textContent = "";
+      }
+    }
+
+    function goNext() {
+      const total = getCurrentPool().length;
+      if (currentIndex < total - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        // 마지막 문제 이후에는 현재 풀(원래/틀린문제)의 첫 문제로
+        currentIndex = 0;
+        solved = 0;
+        correct = 0;
+        renderQuestion();
+      }
+    }
+
+    function restartMode() {
+      // 해당 모드 전체를 처음부터 다시 + 이 모드의 틀린 문제 목록 초기화
+      // 이 때도 문제 순서 다시 섞기
+      quizData[currentMode] = shuffleArray(quizData[currentMode]);
+
+      currentIndex = 0;
+      solved = 0;
+      correct = 0;
+      hasAnswered = false;
+      isReviewOnly = false;
+      wrongPools[currentMode] = [];
+      feedbackEl.textContent = "";
+      explanationEl.textContent = "";
+      resultMsg.textContent = "";
+      wrongRetryBtn.style.display = "none";
+      renderQuestion();
+      updateStats();
+    }
+
+    function startWrongReview() {
+      const pool = wrongPools[currentMode];
+      if (!pool || pool.length === 0) {
+        resultMsg.textContent = "틀린 문제가 없습니다. 잘하셨어요! 🎉";
+        wrongRetryBtn.style.display = "none";
+        return;
+      }
+      // 틀린 문제들 순서도 섞기
+      wrongPools[currentMode] = shuffleArray(wrongPools[currentMode]);
+
+      isReviewOnly = true;
+      currentIndex = 0;
+      solved = 0;
+      correct = 0;
+      hasAnswered = false;
+      feedbackEl.textContent = "";
+      explanationEl.textContent = "";
+      resultMsg.textContent = "방금 틀렸던 문제들만 다시 풀기 모드입니다.";
+      wrongRetryBtn.style.display = "none";
+      renderQuestion();
+      updateStats();
+    }
+
+    // ====== 이벤트 바인딩 ======
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        if (mode !== currentMode) {
+          setMode(mode);
+        }
+      });
+    });
+
+    nextBtn.addEventListener("click", goNext);
+    restartBtn.addEventListener("click", restartMode);
+    wrongRetryBtn.addEventListener("click", startWrongReview);
+
+    // 초기 렌더링: 처음 진입 시에도 OX 모드 문제 순서 섞기
+    quizData[currentMode] = shuffleArray(quizData[currentMode]);
+    renderQuestion();
+  </script>
+</body>
+</html>
